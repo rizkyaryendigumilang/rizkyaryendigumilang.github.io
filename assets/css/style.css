@@ -51,7 +51,6 @@
   outline: none;
   border: none;
   text-decoration: none;
-  text-transform: capitalize;
   transition: 0.2s linear;
 }
 
@@ -577,6 +576,7 @@ button {
 /* Certificate  */
 .certificate_container {
   overflow: initial;
+  padding-bottom: 3rem;
 }
 
 .certificate_content {
@@ -621,7 +621,7 @@ button {
 }
 
 .swiper-horizontal > .swiper-pagination-bullets {
-  bottom: -1.75rem;
+  bottom: 0.25rem;
 }
 
 .swiper-pagination-bullet-active {
@@ -632,65 +632,6 @@ button {
 .swiper-button-next,
 .swiper-pagination-bullet {
   outline: none;
-}
-
-/* Project  */
-
-.projects {
-  row-gap: 3r;
-  gap: 0.5rem;
-  background-color: var(--body-color);
-  padding: 32px 0;
-  margin-top: 2rem;
-}
-
-.project-pic {
-  width: 70%;
-  height: 80%;
-}
-
-.projects-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.projects-title {
-  text-align: center;
-  margin-bottom: 1rem;
-}
-
-.project-container {
-  text-align: center;
-  width: 21.875rem;
-  padding: 3rem;
-}
-
-.project-container {
-  padding: 3rem;
-}
-
-.project-title {
-  margin-bottom: var(--bottom-margin);
-}
-
-.project-details {
-  margin-bottom: var(--bottom-margin);
-}
-
-.box1 {
-  width: 30px;
-  height: 30x;
-  border: 5px solid var(--body-color);
-  padding: 30px;
-}
-
-.project-card {
-  background-color: var(--body-color);
-  border-radius: 15px;
-  box-shadow: 0 3px 10px var(--primary-shadow);
-  padding: 20px;
-  margin: 10px;
 }
 
 /* CONTACT ME  */.contact_container {
@@ -939,8 +880,7 @@ button {
   .about_container,
   .contact_container,
   .footer_container,
-  .certificate_content,
-  .project-container {
+  .certificate_content {
     grid-template-columns: repeat(2, 1fr);
   }
 
@@ -1119,8 +1059,8 @@ button {
     right: -3.5rem;
   }
 
-  .swiper-container-horizontal > .swiper-pagination-bullets {
-    bottom: -3.5rem;
+  .swiper-horizontal > .swiper-pagination-bullets {
+    bottom: 0.25rem;
   }
 
   .contact_form {
@@ -1136,7 +1076,6 @@ button {
 
 article {
   --img-scale: 1.001;
-  --title-color: black;
   --link-icon-translate: -20px;
   --link-icon-opacity: 0;
   position: relative;
@@ -1160,7 +1099,7 @@ article a::after {
 article h2 {
   margin: 0 0 18px 0;
   font-family: "Poppins", sans-serif;
-  font-size: var(--ti);
+  font-size: var(--h3-font-size);
   letter-spacing: 0.06em;
   color: var(--title-color);
   transition: color 0.3s ease-out;
@@ -1467,23 +1406,22 @@ section {
   .nav_link::after {
     content: "";
     position: absolute;
-    left: 50%;
-    right: 50%;
-    bottom: -0.35rem;
+    left: 0;
+    right: 0;
+    bottom: -0.25rem;
     height: 2px;
     border-radius: 999px;
     background: var(--first-color);
     opacity: 0;
-    transform: translateX(-50%);
-    transition: left var(--motion-ui) var(--ease-out),
-      right var(--motion-ui) var(--ease-out),
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform var(--motion-ui) var(--ease-out),
       opacity var(--motion-ui) ease;
   }
 
   .nav_link:hover::after,
   .nav_link.active-link::after {
-    left: 0;
-    right: 0;
+    transform: scaleX(1);
     opacity: 1;
   }
 }
@@ -2327,4 +2265,56 @@ textarea.contact_input {
 
 .certificate_button:hover .certificate_button_icon--after {
   transform: translateX(0.2rem);
+}
+
+.certificate_actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.certificate_button--secondary {
+  background-color: transparent;
+  color: var(--first-color);
+  border: 1.5px solid var(--first-color);
+}
+
+.certificate_button--secondary:hover {
+  background-color: var(--first-color);
+  color: #fff;
+}
+
+/* Certificate dynamic pagination: compact single-row 5-dot window with clean bottom clearance. */
+#certificate .swiper-button-prev,
+#certificate .swiper-button-next {
+  top: calc(50% - 1.5rem);
+  color: var(--first-color);
+}
+
+#certificate .swiper-horizontal > .swiper-pagination-bullets,
+#certificate .swiper-pagination-bullets.swiper-pagination-bullets-dynamic {
+  bottom: 0.25rem;
+  padding: 0.25rem 0;
+}
+
+#certificate .swiper-pagination-bullets-dynamic .swiper-pagination-bullet {
+  width: 8px;
+  height: 8px;
+  margin: 0 4px;
+  background-color: var(--text-color-light);
+  opacity: 0.45;
+  transition: transform 0.25s ease, left 0.25s ease, opacity 0.25s ease, background-color 0.25s ease;
+}
+
+#certificate .swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active {
+  background-color: var(--first-color);
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #certificate .swiper-pagination-bullets-dynamic .swiper-pagination-bullet {
+    transition: none;
+  }
 }

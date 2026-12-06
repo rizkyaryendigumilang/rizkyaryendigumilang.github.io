@@ -133,6 +133,8 @@ if (swiperElement && typeof Swiper !== "undefined") {
     : [];
 
   const professionalTitles = new Set([
+    "Dynatrace Certified Platform Associate",
+    "SecIron Certified Product Specialist: IronWALL",
     "Human Capital Human Resource Management (BNSP)",
     "SAP Certified - SAP Business One",
     "Cisco Certified Network Associate Security (CCNA)",
@@ -141,6 +143,23 @@ if (swiperElement && typeof Swiper !== "undefined") {
   ]);
 
   const categoryMap = {
+    "Dynatrace Certified Platform Associate": "observability",
+    "SecIron Certified Product Specialist: IronWALL": "security",
+    "Get Started with AI Agent Development on Azure": "ai",
+    "Implement a Responsible Generative AI Solution in Microsoft Foundry": "ai",
+    "Get Started with Azure SQL Database for Modern Application Development": "data",
+    "Describe Cloud Computing": "cloud",
+    "Describe the Core Architectural Components of Azure": "cloud",
+    "Describe Azure Compute and Networking Services": "cloud",
+    "Describe Azure Storage Services": "cloud",
+    "Describe Azure Identity, Access, and Security": "security",
+    "Describe Features and Tools in Azure for Governance and Compliance": "it-governance",
+    "Describe Monitoring Tools in Azure": "cloud",
+    "Deploy and Manage Active Directory Domain Services Domain Controllers": "sysadmin",
+    "Create and Manage Active Directory Objects": "sysadmin",
+    "Create and Configure Group Policy Objects in Active Directory": "sysadmin",
+    "Manage Security in Active Directory": "security",
+    "The Principles of Sustainable Software Engineering": "devops",
     "Data Science Certificate": "data",
     "Data Analyst Certificate": "data",
     "Introduction To Machine Learning": "data",
@@ -164,7 +183,6 @@ if (swiperElement && typeof Swiper !== "undefined") {
     "HR Competency": "hr",
     "Recruitment Specialist": "hr",
     "Training & Development Human Resource": "hr",
-    "Financial Services Competency Program": "other",
     "SAP Certified - SAP Business One": "erp",
     "Cisco Certified Network Associate Security (CCNA)": "security",
     "Cisco Certified Network Associate Cyber Ops (CCNA)": "security",
@@ -172,9 +190,12 @@ if (swiperElement && typeof Swiper !== "undefined") {
   };
 
   const categoryLabels = {
+    observability: "Observability",
+    ai: "AI",
+    cloud: "Cloud",
+    sysadmin: "System Admin",
     data: "Data",
     devops: "DevOps",
-    cloud: "Cloud",
     security: "Security",
     uiux: "UI/UX",
     hr: "HR",
@@ -241,6 +262,8 @@ if (swiperElement && typeof Swiper !== "undefined") {
     pagination: {
       el: ".swiper-pagination",
       clickable: true,
+      dynamicBullets: true,
+      dynamicMainBullets: 1,
     },
     mousewheel: true,
     keyboard: true,
@@ -301,10 +324,24 @@ if (swiperElement && typeof Swiper !== "undefined") {
       return typeMatches && categoryMatches;
     });
 
+    const shouldLoop = selectedSlides.length > 1;
+    if (swiper.params.loop) {
+      swiper.loopDestroy();
+    }
+    swiper.params.loop = shouldLoop;
     swiper.removeAllSlides();
     swiper.appendSlide(selectedSlides);
+    if (shouldLoop) {
+      swiper.loopCreate();
+    }
     swiper.update();
-    swiper.slideTo(0, 0);
+    if (shouldLoop) {
+      swiper.slideToLoop(0, 0);
+    } else {
+      swiper.slideTo(0, 0);
+    }
+    swiper.pagination.render();
+    swiper.pagination.update();
     updateActiveButtons();
   };
 
@@ -411,7 +448,11 @@ const typeTarget = document.querySelector(".type");
 
 if (typeTarget && typeof Typed !== "undefined") {
   new Typed(typeTarget, {
-    strings: ["System Administration", "Data Science", "Human Capital Staff"],
+    strings: [
+      "Technical Consultant",
+      "DevSecOps &amp; Cloud Engineer",
+      "Full-Stack &amp; Data Builder",
+    ],
     smartBackspace: true,
     startDelay: 1000,
     typeSpeed: 130,
