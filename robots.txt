@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rizkyaryendigumilang.github.io/Personal_Portfolio/sitemap.xml
