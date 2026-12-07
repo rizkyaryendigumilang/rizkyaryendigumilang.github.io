@@ -538,10 +538,6 @@ button {
   transform: translate(6px, -7px);
 }
 
-.qualification-content {
-  display: block;
-}
-
 .qualification-inactive {
   display: none;
 }
@@ -578,11 +574,6 @@ button {
 .swiper-button-prev::after,
 .swiper-button-next::after {
   content: "";
-}
-
-.swiper-certificate-icon {
-  font-size: 2rem;
-  color: var(--first-color);
 }
 
 .swiper-button-prev {
@@ -830,7 +821,7 @@ button {
     gap: 0.5rem;
   }
 
-  .certificate-img {
+  .certificate_img {
     width: 200px;
   }
 }
@@ -1012,10 +1003,6 @@ button {
     column-gap: 4rem;
   }
 
-  .swiper-certificate-icon {
-    font-size: 3.5rem;
-  }
-
   .swiper-button-prev {
     left: -3.5rem;
   }
@@ -1037,92 +1024,6 @@ button {
   }
 }
 
-/* Project Card*/
-
-article {
-  --img-scale: 1.001;
-  --link-icon-translate: -20px;
-  --link-icon-opacity: 0;
-  position: relative;
-  border-radius: 16px;
-  box-shadow: var(--body-color);
-  background: var(--body-color);
-  transform-origin: center;
-  transition: all 0.4s ease-in-out;
-  overflow: hidden;
-}
-
-article a::after {
-  position: absolute;
-  inset-block: 0;
-  inset-inline: 0;
-  cursor: pointer;
-  content: "";
-}
-
-/* basic article elements styling */
-article h2 {
-  margin: 0 0 18px 0;
-  font-family: "Poppins", sans-serif;
-  font-size: var(--h3-font-size);
-  letter-spacing: 0.06em;
-  color: var(--title-color);
-  transition: color 0.3s ease-out;
-}
-
-figure {
-  margin: 0;
-  padding: 0;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-}
-
-article img {
-  max-width: 100%;
-  transform-origin: center;
-  transform: scale(var(--img-scale));
-  transition: transform 0.4s ease-in-out;
-}
-
-.article-body {
-  padding: 24px;
-}
-
-article a {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-  color: var(--first-color);
-}
-
-article a:focus {
-  outline: 1px dotted #28666e;
-}
-
-article a .icon {
-  min-width: 24px;
-  width: 24px;
-  height: 24px;
-  margin-left: 5px;
-  transform: translateX(var(--link-icon-translate));
-  opacity: var(--link-icon-opacity);
-  transition: all 0.3s;
-}
-
-/* using the has() relational pseudo selector to update our custom properties */
-article:has(:hover, :focus) {
-  --img-scale: 1.1;
-  --title-color: var(--first-color);
-  --link-icon-translate: 0;
-  --link-icon-opacity: 1;
-  box-shadow: rgba(0, 0, 0, 0.16) 0px 10px 36px 0px,
-    rgba(0, 0, 0, 0.06) 0px 0px 0px 1px;
-}
-
-/************************ 
-Generic layout (demo looks)
-**************************/
-
 *,
 *::before,
 *::after {
@@ -1135,45 +1036,6 @@ body {
   font-size: var(--normal-font-size);
   background-color: var(--body-color);
   color: var(--text-color);
-}
-
-.articles {
-  display: grid;
-  max-width: 1200px;
-  margin-inline: auto;
-  padding-inline: 24px;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 24px;
-}
-
-@media screen and (max-width: 960px) {
-  article {
-    container: card/inline-size;
-  }
-  .article-body p {
-    display: none;
-  }
-}
-
-@container card (min-width: 380px) {
-  .article-wrapper {
-    display: grid;
-    grid-template-columns: 100px 1fr;
-    gap: 16px;
-  }
-  .article-body {
-    padding-left: 0;
-  }
-  figure {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-  }
-  figure img {
-    height: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-  }
 }
 
 .sr-only:not(:focus):not(:active) {
@@ -1247,18 +1109,6 @@ body {
 /* Social links: enough movement to communicate interactivity. */
 .home_social-icon:hover {
   transform: translateY(-2px);
-}
-
-/* Project cards: soften the existing hover treatment. */
-article {
-  transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 220ms ease,
-    background-color 220ms ease;
-}
-
-article:has(:hover, :focus-within) {
-  transform: translateY(-4px);
 }
 
 /* Make keyboard focus visible without changing the existing layout. */
@@ -1650,59 +1500,8 @@ body.dark-theme .external-logo--badge {
   }
 }
 
-/* Projects: fix old demo-like spacing and make the existing cards feel
-   like portfolio work rather than generic article blocks. */
 .projects {
   padding-block: 3rem;
-}
-
-.articles {
-  width: min(100%, 1040px);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.15rem;
-  padding-inline: 0.75rem;
-}
-
-article {
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-soft);
-  background: var(--container-color);
-  transition:
-    transform var(--motion-ui) var(--ease-out),
-    box-shadow var(--motion-ui) ease,
-    border-color var(--motion-ui) ease;
-}
-
-article:has(:hover, :focus-within) {
-  transform: translateY(-5px);
-  border-color: color-mix(in srgb, var(--first-color) 22%, transparent);
-  box-shadow: var(--shadow-hover);
-}
-
-article img {
-  transition: transform 400ms var(--ease-out);
-}
-
-article h2 {
-  margin-bottom: 0.65rem;
-  font-size: 1.05rem;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-}
-
-.article-body {
-  padding: 1rem 1.05rem 1.15rem;
-}
-
-.article-body p {
-  line-height: 1.55;
-  font-size: 0.86rem;
-}
-
-article a .icon {
-  transition:
-    transform var(--motion-ui) var(--ease-out),
-    opacity var(--motion-ui) ease;
 }
 
 /* Contact: stronger input states and clearer touch targets. */
@@ -1787,7 +1586,7 @@ textarea.contact_input {
 @media (hover: none) {
   .button:hover,
   .about_img:hover,
-  article:has(:hover, :focus-within),
+  .project-card:has(:hover, :focus-within),
   .contact_info:hover,
   .scrollup:hover,
   .social-icon__link:hover,
@@ -1858,19 +1657,6 @@ textarea.contact_input {
     line-height: 1.45;
   }
 
-  .articles {
-    grid-template-columns: 1fr;
-    padding-inline: 0;
-  }
-
-  article {
-    border-radius: 14px;
-  }
-
-  .article-body p {
-    display: block;
-  }
-
   .certificate_content {
     padding-inline: 1.5rem;
   }
@@ -1901,53 +1687,15 @@ textarea.contact_input {
   .home_blob {
     width: 185px;
   }
-
-  .articles {
-    gap: 1rem;
-  }
-
-  .article-body {
-    padding: 1.15rem;
-  }
-}
-
-/* Tablet/desktop project layout. */
-@media screen and (min-width: 768px) {
-  .articles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .article-wrapper {
-    display: block;
-  }
-
-  article figure {
-    aspect-ratio: 16 / 8.5;
-  }
-
-  article figure img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
 }
 
 @media screen and (min-width: 1024px) {
-  .articles {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.75rem;
-  }
-
   .home_title {
     max-width: 820px;
   }
 
   .home_description {
     max-width: 620px;
-  }
-
-  .articles {
-    gap: 1.75rem;
   }
 }
 
@@ -1964,9 +1712,7 @@ textarea.contact_input {
   .button_icon,
   .about_img,
   .certificate_img,
-  article,
-  article img,
-  article a .icon,
+  .project-card,
   .contact_info,
   .scrollup,
   .social-icon__link,
@@ -2034,8 +1780,14 @@ textarea.contact_input {
   border-radius:16px;
   background:var(--container-color);
   box-shadow:var(--shadow-soft);
+  transition:transform var(--motion-ui) var(--ease-out),box-shadow var(--motion-ui) ease,border-color var(--motion-ui) ease;
 }
-.project-image{display:block;aspect-ratio:16/7.5;overflow:hidden;background:var(--input-color)}
+.project-card:has(:hover,:focus-within){
+  transform:translateY(-4px);
+  border-color:color-mix(in srgb,var(--first-color) 22%,transparent);
+  box-shadow:var(--shadow-hover);
+}
+.project-image{position:relative;display:block;aspect-ratio:16/7.5;overflow:hidden;background:var(--input-color)}
 .project-image img{width:100%;height:100%;display:block;object-fit:cover;transition:transform 500ms var(--ease-out)}
 .project-card:hover .project-image img{transform:scale(1.035)}
 .project-content{display:flex;flex:1;flex-direction:column;padding:.65rem .75rem .8rem}

@@ -1,69 +1,62 @@
+function bindButtonActivation(element, handler) {
+  if (!element) return;
+
+  element.addEventListener("click", handler);
+  element.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      handler(event);
+    }
+  });
+}
+
 // NAVIGATION PANEL
-let navMenu = document.getElementById("nav-menu"),
-  navToggle = document.getElementById("nav-toggle"),
-  navClose = document.getElementById("nav-close");
+const navMenu = document.getElementById("nav-menu");
+const navToggle = document.getElementById("nav-toggle");
+const navClose = document.getElementById("nav-close");
 
-// MENU SHOW
-if (navToggle) {
-  navToggle.addEventListener("click", () => {
-    navMenu.classList.add("show-menu");
-  });
+function setMenuOpen(isOpen) {
+  navMenu?.classList.toggle("show-menu", isOpen);
+  navToggle?.setAttribute("aria-expanded", String(isOpen));
 }
 
-// MENU HIDDEN
-if (navClose) {
-  navClose.addEventListener("click", () => {
-    navMenu.classList.remove("show-menu");
-  });
-}
+bindButtonActivation(navToggle, () => setMenuOpen(true));
+bindButtonActivation(navClose, () => setMenuOpen(false));
 
-// REMOVE MENU MOBILE
-const navLink = document.querySelectorAll(".nav_link");
-
-function linkAction() {
-  navMenu = document.getElementById("nav-menu");
-  navMenu.classList.remove("show-menu");
-}
-navLink.forEach((n) => n.addEventListener("click", linkAction));
+document.querySelectorAll(".nav_link").forEach((link) => {
+  link.addEventListener("click", () => setMenuOpen(false));
+});
 
 // HEADER SHADOW
 function scrollHeader() {
-  const nav = document.getElementById("header");
-  if (this.scrollY >= 80) nav.classList.add("scroll-header");
-  else nav.classList.remove("scroll-header");
+  const header = document.getElementById("header");
+  if (!header) return;
+
+  header.classList.toggle("scroll-header", window.scrollY >= 80);
 }
-window.addEventListener("scroll", scrollHeader);
+window.addEventListener("scroll", scrollHeader, { passive: true });
 
 // DARK/LIGHT THEME
 const themeButton = document.getElementById("theme-button");
 const darkTheme = "dark-theme";
-const iconTheme = "uil-sun";
 
-// Previously selected topic (if user selected)
-const selectedTheme = localStorage.getItem("selected-theme");
-const selectedIcon = localStorage.getItem("selected-icon");
+if (themeButton) {
+  const selectedTheme = localStorage.getItem("selected-theme");
 
-// obtain the current theme
-const getCurrentTheme = () =>
-  document.body.classList.contains(darkTheme) ? "dark" : "light";
-const getCurrentIcon = () =>
-  themeButton.classList.contains(iconTheme) ? "uil-moon" : "uil-sun";
+  function applyTheme(isDark) {
+    document.body.classList.toggle(darkTheme, isDark);
+    themeButton.classList.toggle("uil-sun", isDark);
+    themeButton.classList.toggle("uil-moon", !isDark);
+    themeButton.setAttribute("aria-pressed", String(isDark));
+  }
 
-if (selectedTheme) {
-  document.body.classList[selectedTheme === "dark" ? "add" : "remove"](
-    darkTheme
-  );
-  themeButton.classList[selectedIcon === "uil-moon" ? "add" : "remove"](
-    iconTheme
-  );
+  applyTheme(selectedTheme === "dark");
+
+  bindButtonActivation(themeButton, () => {
+    const nextIsDark = !document.body.classList.contains(darkTheme);
+    applyTheme(nextIsDark);
+
+    localStorage.setItem("selected-theme", nextIsDark ? "dark" : "light");
+    localStorage.setItem("selected-icon", nextIsDark ? "uil-sun" : "uil-moon");
+  });
 }
-
-// Activate/Deactivate the theme manually with the button
-themeButton.addEventListener("click", () => {
-  // Add or remove the dark icon/theme
-  document.body.classList.toggle(darkTheme);
-  themeButton.classList.toggle(iconTheme);
-  // We save the theme and the current icon that the user chose
-  localStorage.setItem("selected-theme", getCurrentTheme());
-  localStorage.setItem("selected-icon", getCurrentIcon());
-});

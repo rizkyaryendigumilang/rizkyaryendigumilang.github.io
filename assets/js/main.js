@@ -64,22 +64,34 @@ if (form) {
   });
 }
 
+function bindButtonActivation(element, handler) {
+  if (!element) return;
+
+  element.addEventListener("click", handler);
+  element.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      handler(event);
+    }
+  });
+}
+
 // Mobile navigation
 const navMenu = document.getElementById("nav-menu");
 const navToggle = document.getElementById("nav-toggle");
 const navClose = document.getElementById("nav-close");
 
-navToggle?.addEventListener("click", () => {
-  navMenu?.classList.add("show-menu");
-});
+function setMenuOpen(isOpen) {
+  navMenu?.classList.toggle("show-menu", isOpen);
+  navToggle?.setAttribute("aria-expanded", String(isOpen));
+}
 
-navClose?.addEventListener("click", () => {
-  navMenu?.classList.remove("show-menu");
-});
+bindButtonActivation(navToggle, () => setMenuOpen(true));
+bindButtonActivation(navClose, () => setMenuOpen(false));
 
 document.querySelectorAll(".nav_link").forEach((link) => {
   link.addEventListener("click", () => {
-    navMenu?.classList.remove("show-menu");
+    setMenuOpen(false);
   });
 });
 
@@ -88,8 +100,16 @@ const skillContent = [...document.querySelectorAll(".skill")];
 const skillHeaders = document.querySelectorAll(".skills_header");
 
 skillHeaders.forEach((header, index) => {
-  header.addEventListener("click", () => {
-    skillContent[index]?.classList.toggle("skills_open");
+  const skillItem = skillContent[index];
+  if (!skillItem) return;
+
+  header.setAttribute("role", "button");
+  header.setAttribute("tabindex", "0");
+  header.setAttribute("aria-expanded", String(skillItem.classList.contains("skills_open")));
+
+  bindButtonActivation(header, () => {
+    const isOpen = skillItem.classList.toggle("skills_open");
+    header.setAttribute("aria-expanded", String(isOpen));
   });
 });
 
@@ -103,20 +123,31 @@ function setQualificationTab(activeSection, inactiveSection, activeHeader, inact
   activeSection?.classList.remove("qualification-inactive");
   inactiveSection?.classList.add("qualification-inactive");
 
-  if (activeHeader) activeHeader.style.color = "var(--first-color)";
-  if (inactiveHeader) inactiveHeader.style.color = "var(--text-color)";
+  if (activeHeader) {
+    activeHeader.style.color = "var(--first-color)";
+    activeHeader.setAttribute("aria-pressed", "true");
+  }
+  if (inactiveHeader) {
+    inactiveHeader.style.color = "var(--text-color)";
+    inactiveHeader.setAttribute("aria-pressed", "false");
+  }
 }
 
 if (education && work && educationHeader && workHeader) {
+  [educationHeader, workHeader].forEach((header) => {
+    header.setAttribute("role", "button");
+    header.setAttribute("tabindex", "0");
+  });
+
   setQualificationTab(education, work, educationHeader, workHeader);
 
-  educationHeader.addEventListener("click", () => {
+  bindButtonActivation(educationHeader, () => {
     if (education.classList.contains("qualification-inactive")) {
       setQualificationTab(education, work, educationHeader, workHeader);
     }
   });
 
-  workHeader.addEventListener("click", () => {
+  bindButtonActivation(workHeader, () => {
     if (work.classList.contains("qualification-inactive")) {
       setQualificationTab(work, education, workHeader, educationHeader);
     }
@@ -337,8 +368,18 @@ if (swiperElement && typeof Swiper !== "undefined") {
     swiper.update();
     if (shouldLoop) {
       swiper.slideToLoop(0, 0);
+      [swiper.navigation?.prevEl, swiper.navigation?.nextEl].forEach((btn) => {
+        if (!btn) return;
+        btn.classList.remove(
+          swiper.params.navigation.disabledClass,
+          swiper.params.navigation.lockClass
+        );
+        btn.setAttribute("tabindex", "0");
+        btn.setAttribute("aria-disabled", "false");
+      });
     } else {
       swiper.slideTo(0, 0);
+      swiper.navigation?.update();
     }
     swiper.pagination.render();
     swiper.pagination.update();
@@ -417,29 +458,25 @@ window.addEventListener("scroll", scrollUp, { passive: true });
 // Dark/light theme
 const themeButton = document.getElementById("theme-button");
 const darkTheme = "dark-theme";
-const iconTheme = "uil-sun";
 
 if (themeButton) {
   const selectedTheme = localStorage.getItem("selected-theme");
-  const selectedIcon = localStorage.getItem("selected-icon");
 
-  const getCurrentTheme = () =>
-    document.body.classList.contains(darkTheme) ? "dark" : "light";
-
-  const getCurrentIcon = () =>
-    themeButton.classList.contains(iconTheme) ? "uil-moon" : "uil-sun";
-
-  if (selectedTheme) {
-    document.body.classList.toggle(darkTheme, selectedTheme === "dark");
-    themeButton.classList.toggle(iconTheme, selectedIcon === "uil-moon");
+  function applyTheme(isDark) {
+    document.body.classList.toggle(darkTheme, isDark);
+    themeButton.classList.toggle("uil-sun", isDark);
+    themeButton.classList.toggle("uil-moon", !isDark);
+    themeButton.setAttribute("aria-pressed", String(isDark));
   }
 
-  themeButton.addEventListener("click", () => {
-    document.body.classList.toggle(darkTheme);
-    themeButton.classList.toggle(iconTheme);
+  applyTheme(selectedTheme === "dark");
 
-    localStorage.setItem("selected-theme", getCurrentTheme());
-    localStorage.setItem("selected-icon", getCurrentIcon());
+  bindButtonActivation(themeButton, () => {
+    const nextIsDark = !document.body.classList.contains(darkTheme);
+    applyTheme(nextIsDark);
+
+    localStorage.setItem("selected-theme", nextIsDark ? "dark" : "light");
+    localStorage.setItem("selected-icon", nextIsDark ? "uil-sun" : "uil-moon");
   });
 }
 
