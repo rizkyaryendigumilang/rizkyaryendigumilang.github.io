@@ -1586,6 +1586,22 @@ section {
   object-fit: contain;
 }
 
+.external-logo--wordmark {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.external-logo--wordmark img {
+  width: auto;
+  height: 0.95rem;
+}
+
+body.dark-theme .external-logo--badge {
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.3rem;
+  background-color: rgba(255, 255, 255, 0.92);
+}
+
 .skills_bar {
   margin-top: 0.45rem;
   opacity: 0.82;
