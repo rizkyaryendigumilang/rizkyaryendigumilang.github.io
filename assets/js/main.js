@@ -1,5 +1,6 @@
 // Contact form
 const form = document.getElementById("contact-form");
+let alertTimer;
 
 function showAlert(message) {
   const alertBox = document.querySelector(".alert_style");
@@ -7,10 +8,11 @@ function showAlert(message) {
 
   if (!alertBox || !status) return;
 
+  window.clearTimeout(alertTimer);
   status.textContent = message;
   alertBox.style.display = "block";
 
-  window.setTimeout(() => {
+  alertTimer = window.setTimeout(() => {
     alertBox.style.display = "none";
   }, 4000);
 }
@@ -18,11 +20,34 @@ function showAlert(message) {
 async function handleSubmit(event) {
   event.preventDefault();
 
-  const formData = new FormData(event.currentTarget);
+  const currentForm = event.currentTarget;
+  const submitButton = currentForm.querySelector('button[type="submit"]');
+  if (submitButton?.disabled) return;
+
+  const fields = [...currentForm.querySelectorAll("input, textarea")];
+  let firstInvalid = null;
+
+  fields.forEach((field) => {
+    const isValid = field.value.trim().length > 0 && field.checkValidity();
+    field.parentElement.classList.toggle("valid", isValid);
+    field.parentElement.classList.toggle("invalid", !isValid);
+    if (!isValid && !firstInvalid) {
+      firstInvalid = field;
+    }
+  });
+
+  if (firstInvalid) {
+    showAlert("Please fill in all fields before sending.");
+    firstInvalid.focus();
+    return;
+  }
+
+  const formData = new FormData(currentForm);
+  if (submitButton) submitButton.disabled = true;
 
   try {
-    const response = await fetch(event.currentTarget.action, {
-      method: event.currentTarget.method,
+    const response = await fetch(currentForm.action, {
+      method: currentForm.method,
       body: formData,
       headers: {
         Accept: "application/json",
@@ -34,11 +59,16 @@ async function handleSubmit(event) {
     }
 
     showAlert("Your message has been sent.");
-    event.currentTarget.reset();
+    currentForm.reset();
+    fields.forEach((field) => {
+      field.parentElement.classList.remove("valid", "invalid", "focusIn");
+    });
   } catch (error) {
     showAlert(
       "Oops! There was a problem delivering your message, please contact via other means."
     );
+  } finally {
+    if (submitButton) submitButton.disabled = false;
   }
 }
 
@@ -345,10 +375,6 @@ if (swiperElement && typeof Swiper !== "undefined") {
 
   const applyCertificateFilter = () => {
     const selectedSlides = originalCertificateSlides.filter((slide) => {
-      if (slide.includes('data-certificate-template="true"')) {
-        return activeType === "all";
-      }
-
       const item = classifyCertificate(slide);
       const typeMatches = activeType === "all" || item.type === activeType;
       const categoryMatches = activeCategory === "all" || item.category === activeCategory;
@@ -409,29 +435,42 @@ if (swiperElement && typeof Swiper !== "undefined") {
   updateActiveButtons();
 }
 // Scroll-based navigation state
-const sections = document.querySelectorAll("section[id]");
+const sections = [...document.querySelectorAll("section[id]")];
 
 function scrollActive() {
   const scrollY = window.pageYOffset;
+  const triggerOffset = window.innerWidth <= 767 ? 50 : 120;
+  const atBottom =
+    window.innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
 
-  sections.forEach((section) => {
-    const sectionHeight = section.offsetHeight;
-    const sectionTop = section.offsetTop - 50;
-    const sectionId = section.id;
+  sections.forEach((section, index) => {
+    const sectionTop = section.offsetTop - triggerOffset;
+    const sectionBottom = sectionTop + section.offsetHeight;
     const navLink = document.querySelector(
-      '.nav_menu a[href="#' + sectionId + '"]'
+      '.nav_menu a[href="#' + section.id + '"]'
     );
 
     if (!navLink) return;
 
-    const isActive =
-      scrollY > sectionTop && scrollY <= sectionTop + sectionHeight;
+    const isLast = index === sections.length - 1;
+    const isActive = atBottom
+      ? isLast
+      : scrollY >= sectionTop && scrollY < sectionBottom;
 
     navLink.classList.toggle("active-link", isActive);
   });
 }
 
 window.addEventListener("scroll", scrollActive, { passive: true });
+scrollActive();
+
+// 404 Go Back fallback
+document.getElementById("go-back")?.addEventListener("click", (event) => {
+  if (document.referrer && window.history.length > 1) {
+    event.preventDefault();
+    window.history.back();
+  }
+});
 
 // Header shadow
 function scrollHeader() {
@@ -497,4 +536,234 @@ if (typeTarget && typeof Typed !== "undefined") {
     backSpeed: 60,
     loop: true,
   });
+}
+
+// Projects pagination
+const projectPages = document.getElementById("project-pages");
+const projectNumbers = document.getElementById("project-page-numbers");
+const projectPrev = document.getElementById("project-prev");
+const projectNext = document.getElementById("project-next");
+
+if (projectPages && projectNumbers && projectPrev && projectNext) {
+  const perPage = 6;
+  const projects = [
+    // PAGE 1 — FEATURED ARCHITECTURE, INFRA & SAAS.
+    {
+      title: "Enterprise Infrastructure Transformation Blueprint",
+      category: "Enterprise Architecture",
+      description:
+        "Designed and developed an Enterprise Infrastructure Transformation Blueprint to modernize IT architecture, improve scalability, and enhance operational efficiency.",
+      image: "./assets/img/enterprise-infrastructure-transformation-blueprint.jpg",
+      url: "https://docs.google.com/presentation/d/1vfxUEwYCJ9Tv3lRzk4Bh1DT-Righ0IOYAxslNPKX5G8/edit?usp=sharing",
+      fit: "contain",
+      bg: "#f9fbff",
+    },
+    {
+      title: "Securing ReactJS: Implementing a DevSecOps Pipeline with Snyk & SonarCloud",
+      category: "DevSecOps",
+      description:
+        "Built an automated Shift-Left DevSecOps pipeline for ReactJS using GitHub Actions, Snyk, and SonarCloud. Runs in 39 seconds, detects code and dependency risks in real time, and achieves Security Rating A.",
+      image: "./assets/img/devsecops-reactjs-snyk-sonarcloud.webp",
+      url: "https://medium.com/@rizkyaryendigumilang/securing-reactjs-implementing-a-devsecops-pipeline-with-snyk-sonarcloud-b10f49d2a6b5",
+      fit: "contain",
+      bg: "#ffffff",
+    },
+    {
+      title: "Hardened Production VPS & DevOps Automation",
+      category: "DevOps & Cloud",
+      description:
+        "Built a secure multi-app Linux VPS with Caddy, Docker, and systemd. Automated server ops using a Telegram DevOps bot, auto-healing watchdog, and GPG-encrypted nightly backups.",
+      image: "./assets/img/hardened-production-vps-devops.jpg",
+      url: "https://drive.google.com/drive/folders/1dUbmv9u-Pz9QgOYgLJsYBSWTl46bjnSk?usp=drive_link",
+      fit: "contain",
+      bg: "#ffffff",
+      linkLabel: "View architecture",
+    },
+    {
+      title: "Homelab STB Command Center",
+      category: "Infrastructure",
+      description:
+        "Building a hardened ARM64 Armbian home server with zero-trust Tailscale HTTPS access. This project integrates a FastAPI RBAC NVR with automated cloud archiving, Telegram security alerts, encrypted backups, and self-hosted Vaultwarden, AdGuard, and Gatus.",
+      image: "./assets/img/homelab-stb-command-center.jpg",
+      url: "https://drive.google.com/drive/folders/1beD0Dfy_M1jQntkAbFzZLI7nnxm88KNl?usp=sharing",
+      fit: "contain",
+      bg: "#ffffff",
+      linkLabel: "View topology",
+    },
+    {
+      title: "Kept",
+      category: "Security & Mobile",
+      description:
+        "Building an offline-first personal vault for Web, Android, and iOS used by 200+ active users to secure passwords, documents, and cards. It uses client-side Argon2id and AES-256-GCM encryption with biometric unlock.",
+      image: "./assets/img/kept-vault.jpg",
+      url: "https://github.com/rizkyaryendigumilang/Kept",
+      fit: "contain",
+      bg: "#ffffff",
+    },
+    {
+      title: "LifePlanner",
+      category: "Full-Stack SaaS",
+      description:
+        "Building and operating a personal finance and productivity SaaS platform serving 200+ active users across web and mobile. This project integrates React, Express, and PocketBase with OCR receipt scanning, live portfolio tracking, iOS Shortcuts, and automated VPS CI/CD.",
+      image: "./assets/img/life-planner.jpg",
+      url: "https://43.156.236.102/life-planner/",
+      fit: "contain",
+      bg: "#ffffff",
+    },
+
+    // PAGE 2 — PLATFORMS, AUTOMATION & SECURITY.
+    {
+      title: "Helpdesk CRM",
+      category: "Full-Stack & Security",
+      description:
+        "Offline-first, multi-tenant helpdesk CRM that puts tickets from 7 production VPS apps in one place, with HMAC-SHA256 JIT SSO handoff, composite-key tenant isolation, real-time PocketBase outbox sync, and automatic SLA escalation.",
+      image: "./assets/img/helpdesk-crm.jpg",
+      url: "https://github.com/rizkyaryendigumilang/ticketing-system",
+      fit: "contain",
+      bg: "#f8fafc",
+    },
+    {
+      title: "Wedding Planner Platform",
+      category: "Full-Stack & PWA",
+      description:
+        "Building an offline-first wedding management app (PWA, Android, iOS) with React, PocketBase, and Capacitor serving 200+ users. It integrates role-based access, budget tracking, WhatsApp invitations, and a real-time reception check-in.",
+      image: "./assets/img/wedding-planner-platform.jpg",
+      url: "https://43.156.236.102/wedding/login",
+      fit: "contain",
+      bg: "#f9fafc",
+    },
+    {
+      title: "Autonomous E-Commerce Deal & Affiliate Bot (DiskonBot)",
+      category: "Automation & Backend",
+      description:
+        "Telegram bot that collects deals from multiple marketplaces and shares affiliate links with 200+ active users. Built with Python, FastAPI, SQLite, and an automated scraping pipeline, plus a live web dashboard to verify prices and track clicks.",
+      image: "./assets/img/diskonbot-affiliate.jpg",
+      url: "https://t.me/infodiskonbykiky",
+      fit: "contain",
+      bg: "#f8fbff",
+    },
+    {
+      title: "DevSecOps Automated Scanner",
+      category: "DevSecOps",
+      description:
+        "Automated vulnerability scanning for containerized apps. Trivy audits each image in real time, and an SMTP alert sends the security report straight to the administrator's email.",
+      image: "./assets/img/devsecops-trivy-scanner.jpg",
+      url: "https://medium.com/@rizkyaryendigumilang/devsecops-pipeline-automated-security-scanning-with-trivy-and-docker-80b22e9c4e7b",
+      fit: "contain",
+      bg: "#f9f8ff",
+    },
+    {
+      title: "Netflix Analytic Dashboard",
+      category: "Data Analytics",
+      description:
+        "Netflix customer behavior analytical dashboard using distribution, rating and viewing data.",
+      image: "./assets/img/Netflix-analytics dashbord.png",
+      url: "https://public.tableau.com/views/NetflixDashbord_16937407459010/Dashboard1?%3Alanguage=en-US&publish=yes&%3Adisplay_count=n&%3Aorigin=viz_share_link",
+    },
+    {
+      title: "HR Analytic Dashboard",
+      category: "Data Analytics",
+      description:
+        "Tableau HR dashboard covering attrition, employees, gender, satisfaction, age and education.",
+      image: "./assets/img/HR Analytics Dashboard.png",
+      url: "https://public.tableau.com/views/HRANALYTICSDASHBORD_16934967560170/HRANALYTICSDASHBOARD?%3Alanguage=en-US&publish=yes&%3Adisplay_count=n&%3Aorigin=viz_share_link",
+    },
+
+    // PAGE 3 — DATA ANALYTICS & BOOTCAMP APIS.
+    {
+      title: "US Delay Flight 2017-2023",
+      category: "Data Analytics",
+      description:
+        "Tableau dashboard analyzing delayed flights in the US by airline and year.",
+      image: "./assets/img/US Flight Delay 2017-2022.png",
+      url: "https://public.tableau.com/views/USFlightDelay2017-2023/map?:language=en-US&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link",
+    },
+    {
+      title: "Restaurants Order Overview Dashboard",
+      category: "Data Analytics",
+      description:
+        "Interactive dashboard presenting key metrics and insights from restaurant order data.",
+      image: "./assets/img/Resto-overview-dash.png",
+      url: "https://lookerstudio.google.com/reporting/b357af35-231f-44e0-915e-1581a58369e8",
+    },
+    {
+      title: "API Text Cleansing",
+      category: "Development",
+      description:
+        "API for cleaning text and files, with a local /docs interface. Created for my bootcamp class.",
+      image: "./assets/img/output.png",
+      url: "https://github.com/rizkyaryendigumilang/23001042-15-Kiky-project-gold",
+    },
+  ];
+
+  let page = 1;
+  let timer;
+  const total = Math.max(1, Math.ceil(projects.length / perPage));
+
+  function buildCardsHtml(items) {
+    return items
+      .map(
+        (p) => `
+      <article class="project-card">
+        <a class="project-image" href="${p.url}" tabindex="-1" aria-hidden="true" target="_blank" rel="noopener noreferrer"${p.bg ? ` style="background:${p.bg}"` : ""}>
+          <img src="${p.image}" alt="${p.title}" loading="lazy" decoding="async"${p.fit ? ` style="object-fit:${p.fit}"` : ""}>
+        </a>
+        <div class="project-content">
+          <span class="project-category">${p.category}</span>
+          <h3>${p.title}</h3>
+          <p>${p.description}</p>
+          <a class="project-link" href="${p.url}" target="_blank" rel="noopener noreferrer">
+            ${p.linkLabel || "View project"} <i class="uil uil-arrow-up-right"></i>
+          </a>
+        </div>
+      </article>`
+      )
+      .join("");
+  }
+
+  function render(nextPage, direction = 1, immediate = false) {
+    const start = (nextPage - 1) * perPage;
+    const items = projects.slice(start, start + perPage);
+    window.clearTimeout(timer);
+
+    if (immediate) {
+      projectPages.innerHTML = buildCardsHtml(items);
+      projectPages.classList.remove("is-changing");
+      return;
+    }
+
+    projectPages.dataset.direction = direction > 0 ? "next" : "prev";
+    projectPages.classList.add("is-changing");
+
+    timer = window.setTimeout(() => {
+      projectPages.innerHTML = buildCardsHtml(items);
+      projectPages.classList.remove("is-changing");
+    }, 420);
+  }
+
+  function paginate() {
+    projectNumbers.innerHTML = Array.from({ length: total }, (_, i) => {
+      const n = i + 1;
+      return `<button class="project-page-number${n === page ? " active" : ""}" type="button" aria-label="Go to page ${n}" ${n === page ? 'aria-current="page"' : ""}>${String(n).padStart(2, "0")}</button>`;
+    }).join("");
+    projectNumbers.querySelectorAll("button").forEach((b, i) => {
+      b.onclick = () => change(i + 1);
+    });
+    projectPrev.disabled = page === 1;
+    projectNext.disabled = page === total;
+  }
+
+  function change(nextPage) {
+    if (nextPage < 1 || nextPage > total || nextPage === page) return;
+    const direction = nextPage > page ? 1 : -1;
+    page = nextPage;
+    render(page, direction);
+    paginate();
+    document.getElementById("projects")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  projectPrev.onclick = () => change(page - 1);
+  projectNext.onclick = () => change(page + 1);
+  render(page, 1, true);
+  paginate();
 }
